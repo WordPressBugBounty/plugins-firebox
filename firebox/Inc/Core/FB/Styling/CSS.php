@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.15 Free
+ * @version         3.1.16 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -207,7 +207,12 @@ class CSS
 				'animation' => $delay . 's ebFadeIn',
 				'animation-fill-mode' => 'forwards'
 			];
-			$this->addCSS(CSSHelper::arrayToCSS($style), 'desktop', '.fb-visible .fb-close');
+
+			// An inside button closes with the dialog, as before.
+			$this->addCSS(CSSHelper::arrayToCSS($style), 'desktop', '.fb-visible .fb-dialog .fb-close');
+
+			// An outside button must not be revealed while opening or closing (.triggering), where it stays hidden (_closebutton.scss).
+			$this->addCSS(CSSHelper::arrayToCSS($style), 'desktop', '.fb-visible:not(.triggering) .fb-close');
 		}
 
 		// Close Button Initial color

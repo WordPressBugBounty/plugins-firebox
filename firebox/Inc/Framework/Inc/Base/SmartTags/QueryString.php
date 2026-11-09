@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.7
+ * @version         1.2.8
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -46,7 +46,7 @@ class QueryString extends SmartTag
 			return '';
 		}
         
-		// Sanitize all query parameters by removing HTML.
+		// Sanitize all query parameters by removing HTML and encoding quotes.
 		$filter = Filter::getInstance();
 		
 		foreach ($query as $q_key => &$param)
@@ -56,7 +56,7 @@ class QueryString extends SmartTag
 				continue;
 			}
 			
-			return $filter->clean($param, 'HTML');
+			return $this->escapeQuotes($filter->clean($param, 'HTML'));
 		}
 
 		return '';

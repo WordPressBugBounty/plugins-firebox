@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.15 Free
+ * @version         3.1.16 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -564,7 +564,9 @@ class Box
 		
         self::prefixCSSClasses($dialog_css_classes);
 		$this->box->dialog_classes = $dialog_css_classes;
-		
+
+		$this->box->dialog_labelledby = $this->prepareDialogHeading();
+
         $trigger_point_methods = [
             'pageload'     => 'onPageLoad',
             'onclick'      => 'onClick',
@@ -619,6 +621,79 @@ class Box
 		$this->replaceBoxSmartTags();
 
 		add_filter('the_content', 'wptexturize');
+	}
+
+	/**
+	 * Finds the first heading in the campaign content so the dialog can be named by it
+	 * (aria-labelledby). Gives the heading an id when it has none.
+	 *
+	 * @return  string  The heading id, or empty when the content has no heading or the first one has no text.
+	 */
+	private function prepareDialogHeading()
+	{
+		$content = (string) $this->box->post_content;
+
+		// Cheap pre-check so heading-less content never pays for a full tag scan.
+		if (!preg_match('/<h[1-6][\s\/>]/i', $content))
+		{
+			return '';
+		}
+
+		$headings = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
+		$tags = new \WP_HTML_Tag_Processor($content);
+
+		while ($tags->next_tag())
+		{
+			if (!in_array($tags->get_tag(), $headings, true))
+			{
+				continue;
+			}
+
+			$id = $tags->get_attribute('id');
+
+			if (!is_string($id) || trim($id) === '')
+			{
+				$id = 'fb-dialog-heading-' . $this->box->ID;
+				$tags->set_attribute('id', $id);
+			}
+
+			$html = $tags->get_updated_html();
+
+			// An empty heading gives aria-labelledby nothing to announce, so the campaign title names the dialog instead.
+			if (!self::headingHasText($html, $id))
+			{
+				return '';
+			}
+
+			$this->box->post_content = $html;
+
+			return $id;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether the heading with the given id has visible text.
+	 *
+	 * @param   string  $html
+	 * @param   string  $id
+	 *
+	 * @return  bool  True when it has text or the heading cannot be matched (e.g. an unquoted id).
+	 */
+	private static function headingHasText($html, $id)
+	{
+		$pattern = '/<h([1-6])\b[^>]*\sid=(["\'])' . preg_quote($id, '/') . '\2[^>]*>(.*?)<\/h\1\s*>/is';
+
+		if (!preg_match($pattern, $html, $matches))
+		{
+			return true;
+		}
+
+		// Also treat &nbsp; as whitespace, as the editor leaves it in "empty" headings.
+		$text = html_entity_decode(wp_strip_all_tags($matches[3]), ENT_QUOTES, 'UTF-8');
+
+		return preg_replace('/[\s\x{00A0}]+/u', '', $text) !== '';
 	}
 
 	/**

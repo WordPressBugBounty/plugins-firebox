@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.7
+ * @version         1.2.8
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -16,7 +16,7 @@ if (!defined('ABSPATH'))
 	exit; // Exit if accessed directly.
 }
 
-use FPFramework\Base\WebClient;
+use FPFramework\Base\Filter;
 
 class Client extends SmartTag
 {
@@ -47,16 +47,31 @@ class Client extends SmartTag
      */
     public function getBrowser()
     {
-        return $this->factory->getBrowser()['name'];
+        $browser = $this->factory->getBrowser();
+
+        // getBrowser() returns null when the User-Agent matches no known browser.
+        return is_array($browser) && isset($browser['name']) ? $browser['name'] : '';
     }
 
     /**
      * Returns the client's User Agent
-     * 
+     *
+     * The User-Agent header is visitor-controlled and the replacement lands unescaped
+     * in page HTML (after the_content has run), so sanitize it the same way as the
+     * QueryString, Cookie and Post smart tags: remove HTML and encode quotes. Real user
+     * agents contain neither, so this leaves them unchanged.
+     *
      * @return  string
      */
     public function getUserAgent()
     {
-        return $this->factory->getUserAgent();
+        $userAgent = $this->factory->getUserAgent();
+
+        if (!is_string($userAgent) || $userAgent === '')
+        {
+            return '';
+        }
+
+        return $this->escapeQuotes(Filter::getInstance()->clean($userAgent, 'HTML'));
     }
 }

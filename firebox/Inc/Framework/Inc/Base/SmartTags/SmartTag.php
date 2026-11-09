@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.7
+ * @version         1.2.8
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -92,5 +92,23 @@ abstract class SmartTag
     public function canRun()
     {
         return true;
+    }
+
+    /**
+     * Encodes the quotes of a visitor-controlled value that has already had its HTML stripped.
+     *
+     * Smart Tags are replaced after the content has been rendered and its attributes
+     * escaped, so a raw quote would let the value break out of an attribute it lands in
+     * (e.g. a form field's value="{querystring.email}") and add an event handler. Quotes
+     * are the only characters left that can do so once tags are stripped, so nothing else
+     * is touched and values without quotes are returned unchanged.
+     *
+     * @param   string  $value
+     *
+     * @return  string
+     */
+    protected function escapeQuotes($value)
+    {
+        return str_replace(['"', "'"], ['&quot;', '&#039;'], (string) $value);
     }
 }

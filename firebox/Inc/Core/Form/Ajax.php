@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.15 Free
+ * @version         3.1.16 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -164,9 +164,21 @@ class Ajax
 			wp_die();
 		}
 
-		$form_data = isset($_POST['form_data']) ? sanitize_text_field(wp_unslash($_POST['form_data'])) : '';
-		$form_data = $form_data ? json_decode(stripslashes($form_data), true) : '';
-		
+		/**
+		 * wp_unslash() already restores the JSON the form script sent, so decode it as is.
+		 * An extra stripslashes() here used to remove JSON's own escapes too: a line break
+		 * ("\n") was stored as the letter "n", and a double quote or backslash made the
+		 * payload unparseable. The old decoding is kept only as a fallback, for a client
+		 * that posts the JSON with extra slashes.
+		 */
+		$form_data_raw = isset($_POST['form_data']) ? sanitize_text_field(wp_unslash($_POST['form_data'])) : '';
+		$form_data = $form_data_raw ? json_decode($form_data_raw, true) : '';
+
+		if (!$form_data && $form_data_raw)
+		{
+			$form_data = json_decode(stripslashes($form_data_raw), true);
+		}
+
 		if (!$form_data)
 		{
 			echo wp_json_encode([

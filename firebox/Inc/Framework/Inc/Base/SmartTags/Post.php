@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.7
+ * @version         1.2.8
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -36,8 +36,9 @@ class Post extends SmartTag
 			return $default_value;
 		}
 
-		// Sanitize by removing HTML. The value is substituted into rendered content, so
-		// returning it raw would reflect attacker markup. Mirrors the QueryString tag.
-		return Filter::getInstance()->clean(wp_unslash($_POST[$key]), 'HTML');
+		// Sanitize by removing HTML and encoding quotes. The value is substituted into rendered
+		// content, so returning it raw would reflect attacker markup or let it break out of an
+		// attribute. Mirrors the QueryString tag.
+		return $this->escapeQuotes(Filter::getInstance()->clean(wp_unslash($_POST[$key]), 'HTML'));
 	}
 }

@@ -5,7 +5,7 @@ Tags: popup, lead generation, mailchimp, free shipping bar, newsletter
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 3.1.15
+Stable tag: 3.1.16
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -369,6 +369,17 @@ FireBox includes built-in analytics and revenue attribution for WooCommerce, so 
 Running custom PHP is a powerful, sensitive capability, so FireBox requires a dedicated "run PHP" permission. The PHP in a display condition or PHP Script only runs when the campaign's author has that permission. Administrators have it by default, so campaigns they create work as expected. If a campaign was created by another role (such as an Author) that PHP will not run. An administrator who trusts that role to run code can grant it the permission with a role-editor plugin, or reassign the campaign to an administrator. See our [documentation](https://www.fireplugins.com/docs/?utm_source=wporg&utm_medium=pluginlisting&utm_campaign=freepluginwporg) for details.
 
 == Changelog ==
+
+= 3.1.16 - 09/11/2026 =
+* Improved security of the {client.useragent}, {querystring.*}, {cookie.*} and {post.*} Smart Tags: values sent by a visitor now have HTML removed and quotes encoded before they appear inside a campaign, so a crafted link, cookie or browser can't inject code into your campaigns.
+* Fixed: a form submission was rejected with "Cannot submit form." when a field contained a double quote or a backslash.
+* Fixed: line breaks in Textarea fields were saved as the letter "n" in submissions, notification emails and exports.
+* Fixed: the {client.browser} Smart Tag could log a PHP warning for visitors whose browser isn't recognized.
+* Improved accessibility: screen readers now announce a campaign by its heading instead of an internal ID such as "dialog123".
+* Improved accessibility: the close button is now part of the campaign dialog in every position, including fullscreen campaigns, so screen readers can reach it.
+* Improved accessibility: only campaigns that cover the page (fullscreen, or with a background overlay) keep keyboard focus inside them. Notification bars, slide-ins, page slides and popups without an overlay no longer trap focus and no longer hide the rest of the page from screen readers.
+* Fixed: keyboard focus could escape a popup when "Auto focus" was off, or after its content changed while it was open.
+* Fixed: on fullscreen campaigns and popups with the close button outside, the close button stayed visible until the campaign had finished closing, and showed before it had finished opening. It is now hidden while the campaign opens or closes.
 
 = 3.1.15 - 22/10/2026 =
 * Improved: FireBox campaign editor now always open in the block editor, even on sites that use the Classic Editor plugin or are forced by a theme that turns the block editor off. Posts and pages keep using the editor you chose.

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.7
+ * @version         1.2.8
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -36,8 +36,9 @@ class Cookie extends SmartTag
 			return '';
 		}
 
-		// Sanitize by removing HTML. Cookie values are attacker-controlled and substituted
-		// into rendered content, so returning them raw would reflect attacker markup.
-		return Filter::getInstance()->clean($value, 'HTML');
+		// Sanitize by removing HTML and encoding quotes. Cookie values are attacker-controlled
+		// and substituted into rendered content, so returning them raw would reflect attacker
+		// markup or let them break out of an attribute.
+		return $this->escapeQuotes(Filter::getInstance()->clean($value, 'HTML'));
 	}
 }
