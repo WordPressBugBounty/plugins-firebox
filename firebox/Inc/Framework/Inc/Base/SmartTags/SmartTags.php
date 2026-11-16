@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.8
+ * @version         1.2.10
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -648,17 +648,39 @@ class SmartTags
 
 		$options = [];
 
+		/**
+		 * Every position below is in characters (mb_*). Mixing in byte counts
+		 * (strlen) cut characters off every value but the last as soon as the tag
+		 * held a multibyte character: in `--min=60 --progress=€%s away`, min read 6.
+		 */
+		$offset = 0;
+
 		// @Todo use Regex to parse both option name and value.
 		for ($i = 0; $i < count($params[1]); $i++)
-		{ 
+		{
 			$paramName = $params[0][$i];
 
-			$thisParamPosition = mb_strpos($text, $params[0][$i]);
-			$nextParamPosition = isset($params[0][$i + 1]) ? mb_strpos($text, $params[0][$i + 1]) - strlen($text) : null;
+			$thisParamPosition = mb_strpos($text, $paramName, $offset);
+			$valueStart = $thisParamPosition + mb_strlen($paramName);
+			$nextParamPosition = isset($params[0][$i + 1]) ? mb_strpos($text, $params[0][$i + 1], $valueStart) : false;
 
-			$paramValue = \mb_substr($text, $thisParamPosition + strlen($paramName), $nextParamPosition);
+			$paramValue = $nextParamPosition === false
+				? mb_substr($text, $valueStart)
+				: mb_substr($text, $valueStart, $nextParamPosition - $valueStart);
 
-			$options[strtolower($params[1][$i])] = trim($paramValue);
+			$offset = $valueStart;
+
+			$paramValue = trim($paramValue);
+
+			// --foo="BAR" and --foo='BAR' read as BAR: quotes are delimiters, not part of the value.
+			$quote = substr($paramValue, 0, 1);
+
+			if (strlen($paramValue) >= 2 && ($quote === '"' || $quote === "'") && substr($paramValue, -1) === $quote)
+			{
+				$paramValue = substr($paramValue, 1, -1);
+			}
+
+			$options[strtolower($params[1][$i])] = $paramValue;
 		}
 
 		return new Registry($options);

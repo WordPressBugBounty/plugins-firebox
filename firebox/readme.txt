@@ -3,9 +3,9 @@ Contributors: fireboxwp, fireplugins, tassosm, stergosz
 Donate link: https://www.fireplugins.com/
 Tags: popup, lead generation, mailchimp, free shipping bar, newsletter
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.1.16
+Stable tag: 3.1.17
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -369,6 +369,14 @@ FireBox includes built-in analytics and revenue attribution for WooCommerce, so 
 Running custom PHP is a powerful, sensitive capability, so FireBox requires a dedicated "run PHP" permission. The PHP in a display condition or PHP Script only runs when the campaign's author has that permission. Administrators have it by default, so campaigns they create work as expected. If a campaign was created by another role (such as an Author) that PHP will not run. An administrator who trusts that role to run code can grant it the permission with a role-editor plugin, or reassign the campaign to an administrator. See our [documentation](https://www.fireplugins.com/docs/?utm_source=wporg&utm_medium=pluginlisting&utm_campaign=freepluginwporg) for details.
 
 == Changelog ==
+
+= 3.1.17 - 16/11/2026 =
+* WordPress 7.2 compatibility.
+* Fixed: Smart Tag options were read wrong when the Smart Tag contained a character such as € or Greek letters.
+* Fixed: Smart Tag options written in quotes, such as --excludeshipping="true", had no effect. Quotes are now optional.
+* Fixed: a campaign scheduled with only an end date never showed.
+* Changed: quotes around a Smart Tag option's text, such as --layout="%value%", are no longer shown in the output. To show quotes, double them.
+* Changed: when a Smart Tag repeats an option, the last value is now used.
 
 = 3.1.16 - 09/11/2026 =
 * Improved security of the {client.useragent}, {querystring.*}, {cookie.*} and {post.*} Smart Tags: values sent by a visitor now have HTML removed and quotes encoded before they appear inside a campaign, so a crafted link, cookie or browser can't inject code into your campaigns.

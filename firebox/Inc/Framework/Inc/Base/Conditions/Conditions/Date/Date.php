@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.8
+ * @version         1.2.10
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -30,7 +30,7 @@ class Date extends DateBase
 		$publish_down = $this->params->get('publish_down');
 
         // No valid dates
-		if (!$publish_up && !$publish_up)
+		if (!$publish_up && !$publish_down)
 		{
 			return false;
 		}
