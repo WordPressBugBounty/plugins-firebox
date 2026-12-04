@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.17 Free
+ * @version         3.1.18 Free
  *
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com

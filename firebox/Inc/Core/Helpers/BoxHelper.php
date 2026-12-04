@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.17 Free
+ * @version         3.1.18 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -71,7 +71,7 @@ class BoxHelper
 	 */
 	public static function cookiePath()
 	{
-		return \FPFramework\Helpers\CookieScope::path();
+		return defined('COOKIEPATH') && COOKIEPATH ? COOKIEPATH : '/';
 	}
 
 	/**
@@ -86,7 +86,7 @@ class BoxHelper
 	 */
 	public static function cookieDomain()
 	{
-		return \FPFramework\Helpers\CookieScope::domain();
+		return defined('COOKIE_DOMAIN') && COOKIE_DOMAIN ? COOKIE_DOMAIN : '';
 	}
 
 	/**
@@ -98,11 +98,15 @@ class BoxHelper
 	 * the new path would leave the old one behind — still sent, still
 	 * suppressing the campaign it belongs to.
 	 *
+	 * These cookie helpers read WordPress' constants directly instead of going
+	 * through the framework: revenue attribution calls them while EDD saves a
+	 * checkout on `init`, before the framework's autoloader is registered.
+	 *
 	 * @return  array
 	 */
 	public static function cookiePathsToClear()
 	{
-		return \FPFramework\Helpers\CookieScope::pathsToClear();
+		return array_values(array_unique([self::cookiePath(), '/']));
 	}
 
 	/**

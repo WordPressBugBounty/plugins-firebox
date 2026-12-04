@@ -5,7 +5,7 @@ Tags: popup, lead generation, mailchimp, free shipping bar, newsletter
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.1.17
+Stable tag: 3.1.18
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -369,6 +369,11 @@ FireBox includes built-in analytics and revenue attribution for WooCommerce, so 
 Running custom PHP is a powerful, sensitive capability, so FireBox requires a dedicated "run PHP" permission. The PHP in a display condition or PHP Script only runs when the campaign's author has that permission. Administrators have it by default, so campaigns they create work as expected. If a campaign was created by another role (such as an Author) that PHP will not run. An administrator who trusts that role to run code can grant it the permission with a role-editor plugin, or reassign the campaign to an administrator. See our [documentation](https://www.fireplugins.com/docs/?utm_source=wporg&utm_medium=pluginlisting&utm_campaign=freepluginwporg) for details.
 
 == Changelog ==
+
+= 3.1.18 - 03/12/2026 =
+* Improved security of the Navigation Menu shortcode ([firebox.navigationMenu] and [fboxNavigationMenu]): its "fallback_cb" option now only accepts "wp_page_menu", and the unused "walker" option has been removed.
+* Fixed: an error that could appear after checkout on Easy Digital Downloads stores using Revenue Attribution.
+* Fixed: the WooCommerce and Easy Digital Downloads "Products in Cart" conditions showed a campaign whenever the cart had any product, not only the selected ones. With "Any" matching, they never showed it.
 
 = 3.1.17 - 16/11/2026 =
 * WordPress 7.2 compatibility.

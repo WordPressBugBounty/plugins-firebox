@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.17 Free
+ * @version         3.1.18 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -158,12 +158,18 @@ class Shortcodes
                 'link_before'     => '',
                 'link_after'      => '',
                 'depth'           => 0,
-                'walker'          => '',
                 'theme_location'  => ''
             ],
             $attributes
         );
-     
+
+        /**
+         * wp_nav_menu() calls fallback_cb with call_user_func(), and shortcode attributes
+         * can come from untrusted text (e.g. a search term rendered by the core Search block).
+         * Only the core page-list fallback is accepted; any other value disables the fallback.
+         */
+        $fallback_cb = $atts['fallback_cb'] === 'wp_page_menu' ? 'wp_page_menu' : false;
+
         return wp_nav_menu(
             [
                 'menu'            => sanitize_text_field($atts['menu']), 
@@ -173,13 +179,12 @@ class Shortcodes
                 'menu_class'      => sanitize_html_class($atts['menu_class']), 
                 'menu_id'         => sanitize_html_class($atts['menu_id']),
                 'echo'            => false,
-                'fallback_cb'     => sanitize_text_field($atts['fallback_cb']),
+                'fallback_cb'     => $fallback_cb,
                 'before'          => wp_kses_post($atts['before']),
                 'after'           => wp_kses_post($atts['after']),
                 'link_before'     => wp_kses_post($atts['link_before']),
                 'link_after'      => wp_kses_post($atts['link_after']),
                 'depth'           => absint($atts['depth']),
-                'walker'          => sanitize_text_field($atts['walker']),
                 'theme_location'  => sanitize_text_field($atts['theme_location'])
             ]
         );

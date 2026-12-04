@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.10
+ * @version         1.2.12
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -33,7 +33,31 @@ class Filter
      * @var  string
      */
     const defaultFilter = 'sanitize_text_field';
-    
+
+    /**
+     * WordPress/PHP functions that may be used as a filter by name.
+     *
+     * clean() calls the filter as a function, so it must never run whatever name it is given:
+     * a filter name that ever came from stored settings or a request would otherwise become an
+     * arbitrary function call. Names are compared lowercase.
+     *
+     * @var  array
+     */
+    private static $allowedFunctions = [
+        'sanitize_text_field',
+        'sanitize_textarea_field',
+        'sanitize_email',
+        'sanitize_key',
+        'sanitize_title',
+        'sanitize_url',
+        'sanitize_hex_color',
+        'esc_url_raw',
+        'wp_kses_post',
+        'absint',
+        'intval',
+        'floatval'
+    ];
+
 	public static function getInstance()
 	{
 		if (!is_object(self::$instance))
@@ -70,17 +94,19 @@ class Filter
                 $filteredValue = $this->filterHTML($value);
                 break;
             default:
-                if (!function_exists($filter))
+                $function = strtolower($filter);
+
+                if (!in_array($function, self::$allowedFunctions, true) || !function_exists($function))
                 {
                     /**
-                     * Unknown filter. Fall back to the strictest option instead of
+                     * Unknown or disallowed filter. Fall back to the strictest option instead of
                      * returning an undefined variable. This is the sanitization
                      * chokepoint for every form field, so it has to fail closed.
                      */
                     return is_scalar($value) ? sanitize_text_field((string) $value) : '';
                 }
 
-                $filteredValue = $filter($value);
+                $filteredValue = $function($value);
                 break;
         }
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.10
+ * @version         1.2.12
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -89,7 +89,10 @@ class ConditionBuilder
                 $serverRules[] = $rule;
             }
 
-            $serverPass = empty($serverRules) ? null : $helper->passSet($serverRules, $matchingMethod);
+            // Conditions return loose values (counts, null for "could not evaluate"), so cast
+            // the result the same way pass() reads it: truthy passes, anything else fails.
+            // null is kept only for "this group has no server rules".
+            $serverPass = empty($serverRules) ? null : (bool) $helper->passSet($serverRules, $matchingMethod);
 
             if ($matchingMethod === 'any')
             {

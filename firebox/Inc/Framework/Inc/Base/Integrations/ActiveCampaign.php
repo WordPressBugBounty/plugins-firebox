@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.10
+ * @version         1.2.12
  *
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
