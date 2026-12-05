@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -37,10 +37,13 @@ class Meta
         $this->is_running = true;
 
         // Get new format meta
-        $new_meta = get_post_meta($post_id, 'firebox_meta', true) ?: [];
+        $new_meta = get_post_meta($post_id, 'firebox_meta', true);
+
+        // Campaign meta is always an array; anything else stored under the key is ignored.
+        $new_meta = is_array($new_meta) ? $new_meta : [];
 
         // If we have new meta data, return it
-        if (is_array($new_meta) && count($new_meta))
+        if (count($new_meta))
         {
             $this->is_running = false;
             return $value;

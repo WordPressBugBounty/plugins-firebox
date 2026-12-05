@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -139,16 +139,11 @@ class ActionsBase
                     continue;
                 }
 
-                // prepare delay
-                if (isset($this->item['delay']))
-                {
-                    if (!$this->item['delay'])
-                    {
-                        $this->item['delay'] = 0;
-                    }
-                    
-                    $this->item['delay'] *= 1000;
-                }
+                // prepare delay: seconds to whole milliseconds, within what setTimeout()
+                // accepts. Anything that is not a number is no delay.
+                $delay = isset($this->item['delay']) && is_numeric($this->item['delay']) ? $this->item['delay'] * 1000 : 0;
+
+                $this->item['delay'] = (int) max(0, min($delay, 2147483647));
     
                 $data = [
                     'when' => $action->get('when'),
@@ -170,7 +165,7 @@ class ActionsBase
      */
     protected function get_default_action()
     {
-        if (!isset($this->item['do']))
+        if (!isset($this->item['do']) || !is_string($this->item['do']))
         {
             return;
         }
@@ -201,7 +196,10 @@ class ActionsBase
         $wrap_result = $action->get('wrap_result', true);
 
         // Wrap the code with the event listener block
-        $action_script = $wrap_result ? 'me.on("' . esc_html($when) . '", function() { ' . $action_script . ' });' : $action_script;
+        // An event name is letters, digits and underscores; anything else could close the string it is written into.
+        $when = is_string($when) ? preg_replace('/[^A-Za-z0-9_]/', '', $when) : '';
+
+        $action_script = $wrap_result ? 'me.on("' . $when . '", function() { ' . $action_script . ' });' : $action_script;
 
         // Anonymise code block
         return $this->anonymise($action_script);

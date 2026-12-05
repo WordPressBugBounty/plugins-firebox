@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -281,6 +281,14 @@ namespace FireBox\Core
 			// Keep the campaign-derived caches (box list, "session conditions in use"
 			// flag) in sync with campaign writes
 			\FireBox\Core\Helpers\BoxHelper::registerCacheInvalidation();
+
+			// Users without firebox_execute_php may not store PHP in campaign meta, and
+			// users who may not write script may not store custom JavaScript or {fbExpr}
+			\FireBox\Core\Helpers\CodeGuard::register();
+			\FireBox\Core\Helpers\Expression::registerWriteGuard();
+
+			// On a multisite network only super admins may run campaign PHP
+			\FireBox\Core\Helpers\PHPExecution::register();
 			
 			// Renderer
 			$this->renderer = new Renderer(FBOX_LAYOUTS_DIR);

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FirePlugins Framework
- * @version         1.2.12
+ * @version         1.2.13
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -277,7 +277,12 @@ class SmartTags
 
 		if (is_scalar($subject))
 		{
-			while ($matches = $this->findSmartTags($subject))
+			// A value can hold Smart Tags of its own, so the subject is read again after each
+			// pass. A Smart Tag is replaced once though: one that a value brings back stays
+			// as text, because replacing it again would never end.
+			$replaced = [];
+
+			while ($matches = array_values(array_diff((array) $this->findSmartTags($subject), $replaced)))
 			{
 				// This indicates whether the subject comprises solely a single shortcode or a mixture of shortcode and plain text.
 				$mixContent = !(count($matches) == 1 && $matches[0] == $subject);
@@ -287,7 +292,8 @@ class SmartTags
 					break;
 				}
 
-				$subject = $tmpSubject;
+				$subject  = $tmpSubject;
+				$replaced = array_merge($replaced, $matches);
 			}
 
 			// Restore protected areas

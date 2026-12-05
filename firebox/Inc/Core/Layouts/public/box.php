@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -25,7 +25,15 @@ $dialog_label = $dialog_labelledby === '' ? trim(wp_strip_all_tags($box->getStri
 // Only campaigns that cover the page are modal. Bars, slide-ins and page slides leave the page usable,
 // so they must not tell screen readers the rest of the page is inert (zaccessibility.js traps focus only when modal).
 $dialog_modal = $box->get('params.data.mode') === 'fullscreen' || (bool) $box->get('params.data.overlay');
+
+// The {fbExpr} expressions this campaign may run (Helpers\Expression), read by expression.js.
+// A <script> element rather than a data attribute: campaign and post content can carry
+// data attributes, but never a <script>, so the list cannot be forged.
+$expressions = $box->get('expressions');
 ?>
+<?php if (is_array($expressions) && $expressions) { ?>
+<script type="application/json" class="fb-expressions" data-id="<?php echo esc_attr($box->get('ID')); ?>"><?php echo wp_json_encode(array_values($expressions), JSON_HEX_TAG | JSON_HEX_AMP); ?></script>
+<?php } ?>
 <div data-id="<?php echo esc_attr($box->get('ID')); ?>"
 	class="fb-inst fb-hide <?php echo esc_attr(implode(' ', (array) $box->get('classes'))); ?>"
 	data-options='<?php echo wp_json_encode($box->get('settings'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>'

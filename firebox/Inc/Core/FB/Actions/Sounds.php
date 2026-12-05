@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -44,7 +44,7 @@ class Sounds extends Actions
             return $box;
         }
 
-        if (!isset($opening_sound->source))
+        if (!isset($opening_sound->source) || !is_string($opening_sound->source))
         {
             return $box;
         }
@@ -76,8 +76,15 @@ class Sounds extends Actions
     protected function get_action_script($box)
     {
         $file = $this->get_file($box);
+        $file = is_scalar($file) ? (string) $file : '';
 
-        return 'let audio = new Audio(\'' . $file . '\');
+        // The file is a campaign setting, so it is written as a string literal and can
+        // only ever be the address of the sound. Its Smart Tags are replaced here,
+        // before it is encoded (see toScriptString()).
+        $tags = new \FPFramework\Base\SmartTags\SmartTags();
+        $tags->register('\FireBox\Core\SmartTags', FBOX_BASE_FOLDER . '/Inc/Core/SmartTags', $box);
+
+        return 'let audio = new Audio(' . self::toScriptString($tags->replace($file)) . ');
                 audio.pause();
                 audio.currentTime = 0;
                 audio.play();

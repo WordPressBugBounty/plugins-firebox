@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -46,6 +46,29 @@ class Migrator
 			return;
 		}
 
+		// The migrations rewrite campaigns that are already stored and take nothing from
+		// the request, so the code write guard does not apply to them (they often run
+		// on a visitor's request, with no user to hold the capability).
+		\FireBox\Core\Helpers\CodeGuard::unguarded(function()
+		{
+			$this->migrate();
+		});
+
+		// Update firebox version
+		if ($this->run)
+		{
+			// Update version
+			update_option('firebox_version', FBOX_VERSION);
+		}
+	}
+
+	/**
+	 * Runs every migration step.
+	 *
+	 * @return  void
+	 */
+	private function migrate()
+	{
 		$this->moveFireBoxDataToUploadsDirectory();
 		$this->installFormsTables();
 		$this->improveIndexes();
@@ -61,13 +84,7 @@ class Migrator
 		$this->preserveCampaignRoleAccess();
 		$this->grantExecutePHPCapability();
 		$this->grantExecuteJSCapability();
-
-		// Update firebox version
-		if ($this->run)
-		{
-			// Update version
-			update_option('firebox_version', FBOX_VERSION);
-		}
+		$this->clearInertLegacyCode();
 	}
 
 	/**
@@ -724,6 +741,35 @@ class Migrator
 				$this->run = true;
 			}
 		}
+	}
+
+	/**
+	 * Removes the code from legacy campaign meta that is no longer read, so emptying or
+	 * deleting a campaign's current meta cannot bring it back (see
+	 * CodeGuard::clearInertLegacyCode()).
+	 *
+	 * @since   3.1.19
+	 *
+	 * @return  void
+	 */
+	private function clearInertLegacyCode()
+	{
+		if (version_compare($this->installedVersion, '3.1.19', '>='))
+		{
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col("SELECT DISTINCT pm.post_id FROM $wpdb->postmeta pm INNER JOIN $wpdb->posts p ON p.ID = pm.post_id WHERE p.post_type = 'firebox' AND pm.meta_key = 'fpframework_meta_settings'");
+
+		foreach ($ids as $id)
+		{
+			\FireBox\Core\Helpers\CodeGuard::clearInertLegacyCode((int) $id);
+		}
+
+		$this->run = true;
 	}
 
 	private function hasIndex($index = '', $table = '')

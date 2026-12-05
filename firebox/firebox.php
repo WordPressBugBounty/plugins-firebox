@@ -1,17 +1,17 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18
+ * @version         3.1.19
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
  * @copyright       Copyright © 2026 FirePlugins All Rights Reserved
  * @license         GNU GPLv3 <http://www.gnu.org/licenses/gpl.html> or later
  * 
- * Plugin Name:       FireBox 3.1.18 Free
+ * Plugin Name:       FireBox 3.1.19 Free
  * Plugin URI:        https://www.fireplugins.com/
  * Description:       WordPress Popup and leads generation plugin that converts visitors into subscribers & customers.
- * Version:           3.1.18
+ * Version:           3.1.19
  * Author:            FireBox Popup Plugin Team
  * Author URI:        https://www.fireplugins.com/
  * Text Domain:       firebox
@@ -47,7 +47,7 @@ require_once dirname(__FILE__) . '/autoload.php';
 // Plugin version
 if (!defined('FBOX_VERSION'))
 {
-	define('FBOX_VERSION', '3.1.18');
+	define('FBOX_VERSION', '3.1.19');
 }
 
 // Plugin License type (free/pro)
@@ -104,7 +104,7 @@ if (!defined('FBOX_PLUGIN_DIR'))
 // Plugin Release Date
 if (!defined('FBOX_RELEASE_DATE'))
 {
-	define('FBOX_RELEASE_DATE', '2026-12-03');
+	define('FBOX_RELEASE_DATE', '2026-12-05');
 }
 
 // Layouts Folder Path

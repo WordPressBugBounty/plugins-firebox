@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -40,5 +40,24 @@ abstract class Actions
     public function clear()
     {
         $this->actions = [];
+    }
+
+    /**
+     * A campaign value as a JavaScript string literal, for the script an action
+     * generates: whatever the value holds, it stays inside the string.
+     *
+     * The braces are escaped too. ActionsBase replaces Smart Tags in the finished
+     * script, where the replaced text is not encoded, so a value must not carry a Smart
+     * Tag into it.
+     *
+     * @param   string  $value
+     *
+     * @return  string
+     */
+    public static function toScriptString($value)
+    {
+        $string = wp_json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+
+        return $string === false ? '""' : str_replace(['{', '}'], ['\\u007b', '\\u007d'], $string);
     }
 }

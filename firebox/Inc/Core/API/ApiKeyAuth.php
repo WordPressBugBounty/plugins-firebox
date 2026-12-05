@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18
+ * @version         3.1.19
  *
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com

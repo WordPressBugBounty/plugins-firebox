@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -32,7 +32,7 @@ trait ActionsTrait
             return $function;
         }
 
-        return 'setTimeout(function() { ' . $function . ' }, ' . esc_attr($delay) . ');';
+        return 'setTimeout(function() { ' . $function . ' }, ' . (int) $delay . ');';
 	}
 
     /**
@@ -47,7 +47,7 @@ trait ActionsTrait
             return;
         }
         
-        return $this->delayFunction($this->item['delay'], 'FireBox.getInstance(' . $this->item['box'] . ').open();');
+        return $this->delayFunction($this->item['delay'], 'FireBox.getInstance(' . (int) $this->item['box'] . ').open();');
     }
 
     /**
@@ -62,7 +62,7 @@ trait ActionsTrait
             return;
         }
         
-        return $this->delayFunction($this->item['delay'], 'FireBox.getInstance(' . $this->item['box'] . ').close();');
+        return $this->delayFunction($this->item['delay'], 'FireBox.getInstance(' . (int) $this->item['box'] . ').close();');
     }
 
     /**
@@ -87,7 +87,7 @@ trait ActionsTrait
             return;
         }
         
-        return 'FireBox.getInstance(' . esc_attr($this->item['box']) . ').destroy();';
+        return 'FireBox.getInstance(' . (int) $this->item['box'] . ').destroy();';
     }
 
     /**
@@ -98,7 +98,13 @@ trait ActionsTrait
     private function _GoToURL()
     {   
         $target = isset($this->item['newtab']) && $this->item['newtab'] ? '_blank' : '_self';
-        return 'window.open("' . esc_url($this->item['url']) . '", "' . esc_attr($target) . '")';
+
+        // The URL is cleaned as a URL and written as a string literal. It is not
+        // escaped for HTML: inside a script that would turn "&" into "&#038;" and cut
+        // the address off at its second query parameter.
+        $url = isset($this->item['url']) && is_scalar($this->item['url']) ? (string) $this->item['url'] : '';
+
+        return 'window.open(' . Actions::toScriptString(esc_url_raw($url)) . ', "' . esc_attr($target) . '")';
     }
 
     /**

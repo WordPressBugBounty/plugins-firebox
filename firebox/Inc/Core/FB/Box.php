@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -613,6 +613,8 @@ class Box
 			'client_rules'         => $this->clientRuleGroups
 		];
 
+		
+
 		$this->css = new Styling\CSS($this->box);
 
 		// Apply Popup CSS
@@ -739,6 +741,8 @@ class Box
 		// register FB Smart Tags
 		$tags->register('\FireBox\Core\SmartTags', FBOX_BASE_FOLDER . '/Inc/Core/SmartTags', $this->box);
 
+		
+
 		$this->box = $tags->replace($this->box);
 	}
 
@@ -771,9 +775,19 @@ class Box
         }
 		
         // Mirror Display Conditions of another popup.
+        // The campaign whose display conditions are evaluated, when they are mirrored.
+        $mirrored_id = 0;
+
         if ($displayConditionsType == 'mirror' && $mirror_box_id = $this->box->params->get('mirror_box'))
         {
-            $this->box->params->merge(self::getAssignmentsForMirroring($mirror_box_id));
+            $mirror = self::getAssignmentsForMirroring($mirror_box_id);
+
+            $this->box->params->merge($mirror);
+
+            if ($mirror && $mirror->get('rules'))
+            {
+                $mirrored_id = (int) $mirror_box_id;
+            }
         }
 
 		// Get a recursive array of all rules
@@ -789,14 +803,21 @@ class Box
 		// rather than running it — an "all" group that requires it fails, an "any" group
 		// falls back to its other conditions. If every group depended on PHP, there is
 		// nothing left to match and the campaign does not show. Runs after the mirror merge
-		// above, so it also covers PHP rules pulled in from a mirrored box.
-		if (self::hasPHPRule($rules) && !\FireBox\Core\Helpers\PHPExecution::isAllowedForCampaign($this->box->ID))
+		// above, so it also covers PHP rules pulled in from a mirrored box — those are the
+		// mirrored campaign's code, so its author must hold the capability as well.
+		if (self::hasPHPRule($rules))
 		{
-			$rules = self::withoutPHPRules($rules);
+			$php_allowed = \FireBox\Core\Helpers\PHPExecution::isAllowedForCampaign($this->box->ID)
+				&& (!$mirrored_id || \FireBox\Core\Helpers\PHPExecution::isAllowedForCampaign($mirrored_id));
 
-			if (empty($rules))
+			if (!$php_allowed)
 			{
-				return false;
+				$rules = self::withoutPHPRules($rules);
+
+				if (empty($rules))
+				{
+					return false;
+				}
 			}
 		}
 
@@ -846,33 +867,6 @@ class Box
     }
 
     /**
-     * Whether a single rule is a "PHP" condition that carries code to run.
-     *
-     * The name is matched case-insensitively: PHP class names resolve regardless
-     * of case, so ConditionsHelper::getCondition() would load the PHP condition for
-     * 'php', 'Php', etc. An empty value is ignored: there is nothing to run.
-     *
-     * @param   array  $rule  A single display-condition rule.
-     *
-     * @return  bool
-     */
-    private static function isPHPRule($rule)
-    {
-        if (!is_array($rule) || !isset($rule['name']) || !is_string($rule['name']))
-        {
-            return false;
-        }
-
-        if (strtolower(trim($rule['name'])) !== 'php')
-        {
-            return false;
-        }
-
-        // Only a non-empty string value can be executed as PHP.
-        return isset($rule['value']) && is_string($rule['value']) && trim($rule['value']) !== '';
-    }
-
-    /**
      * Whether any rule in the given groups is a "PHP" condition that carries code.
      *
      * @param   array  $rules  Recursive display-condition groups.
@@ -895,7 +889,7 @@ class Box
 
             foreach ($group['rules'] as $rule)
             {
-                if (self::isPHPRule($rule))
+                if (\FireBox\Core\Helpers\PHPExecution::isPHPRule($rule))
                 {
                     return true;
                 }
@@ -943,7 +937,7 @@ class Box
 
             foreach ($group['rules'] as $rule)
             {
-                if (self::isPHPRule($rule))
+                if (\FireBox\Core\Helpers\PHPExecution::isPHPRule($rule))
                 {
                     $hasPHP = true;
                     continue;

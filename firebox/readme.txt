@@ -5,7 +5,7 @@ Tags: popup, lead generation, mailchimp, free shipping bar, newsletter
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.1.18
+Stable tag: 3.1.19
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -366,9 +366,25 @@ FireBox includes built-in analytics and revenue attribution for WooCommerce, so 
 
 = Why isn't my PHP display condition or PHP Script running? =
 
-Running custom PHP is a powerful, sensitive capability, so FireBox requires a dedicated "run PHP" permission. The PHP in a display condition or PHP Script only runs when the campaign's author has that permission. Administrators have it by default, so campaigns they create work as expected. If a campaign was created by another role (such as an Author) that PHP will not run. An administrator who trusts that role to run code can grant it the permission with a role-editor plugin, or reassign the campaign to an administrator. See our [documentation](https://www.fireplugins.com/docs/?utm_source=wporg&utm_medium=pluginlisting&utm_campaign=freepluginwporg) for details.
+Running custom PHP is a powerful, sensitive capability, so FireBox requires a dedicated "run PHP" permission. The PHP in a display condition or PHP Script only runs when the campaign's author has that permission. Administrators have it by default, so campaigns they create work as expected. If a campaign was created by another role (such as an Author) that PHP will not run. Only users with the permission can add or change a campaign's PHP: if someone without it saves a campaign, the PHP they added is replaced with code that never passes, so the condition counts as not met. An administrator who trusts that role to run code can grant it the permission with a role-editor plugin, or reassign the campaign to an administrator. On a multisite network only super admins have the permission, as WordPress keeps code editing away from site administrators there. See our [documentation](https://www.fireplugins.com/docs/?utm_source=wporg&utm_medium=pluginlisting&utm_campaign=freepluginwporg) for details.
 
 == Changelog ==
+
+= 3.1.19 - 05/12/2026 =
+* Improved security: only users with the "run PHP" permission can now add or change the PHP in a campaign's display conditions and PHP Scripts, including on campaigns created by someone else and whichever way the campaign is saved. When anyone else saves a campaign, the PHP it already contains is kept, and new or changed PHP is not saved: a display condition stays in place and, as before, counts as not met. A copy or import made by a user without the permission does not carry the PHP over, and such a user can no longer hand a campaign that contains PHP or custom JavaScript they may not write to an author who could run it.
+* Improved security: on a multisite network only super admins can run or add PHP in campaigns, in line with how WordPress keeps code editing away from site administrators on a network. PHP in campaigns created by site administrators no longer runs; a super admin can take the campaign over to keep it.
+* Improved security: only users allowed to add code can now add or change custom JavaScript, "Run Javascript" actions and {fbExpr} expressions, including on campaigns created by someone else. Code the campaign already contains is kept when anyone else saves it.
+* Improved security: {fbExpr} now only runs the expressions written into the campaign itself. A Smart Tag inside an expression is now always read as a number or as text, so its value can no longer change what the expression does. Put a Smart Tag whose value is not a number in quotes, for example {fbExpr '{fb.title}'.length}; outside quotes such a value no longer works as code. An expression that contains a shortcode is no longer evaluated. If you use a page cache, clear it after updating so existing expressions keep working.
+* Improved security: a campaign that mirrors the display conditions of another campaign only runs that campaign's PHP conditions when the authors of both campaigns have the "run PHP" permission.
+* Improved security: PHP Scripts that run on a form submission now always treat the form ID as plain text.
+* Improved security: the campaign an action opens, closes or destroys, an action's event and the opening sound file are now always treated as plain values, and a saved action can no longer carry its own ready-made JavaScript.
+* Changed: an action's delay must be a plain number of seconds, such as 1.5. A value like "1,5" or "2s" now means no delay.
+* Improved security: the floating button's text color, background color and font size can no longer contain HTML.
+* Improved security: a Smart Tag whose value contains the same Smart Tag is now replaced only once. Before, such a value (for example a campaign title containing {fb.title}, or a matching value in the page address) kept the page loading until it timed out.
+* Fixed: a campaign using the {woo.stock} or {edd.stock} Smart Tag caused a fatal error on the page.
+* Fixed: campaigns created with FireBox 2.x without a background overlay, and some library templates, showed a dimmed background overlay since 3.1.9.
+* Fixed: the "Go to URL" action cut the address off at its second query parameter (for example ?a=1&b=2).
+* Fixed: campaign settings, an opening sound or an action saved in an unexpected format could cause a fatal error or a PHP warning on the page.
 
 = 3.1.18 - 03/12/2026 =
 * Improved security of the Navigation Menu shortcode ([firebox.navigationMenu] and [fboxNavigationMenu]): its "fallback_cb" option now only accepts "wp_page_menu", and the unused "walker" option has been removed.

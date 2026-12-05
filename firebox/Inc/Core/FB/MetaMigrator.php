@@ -1,7 +1,7 @@
 <?php
 /**
  * @package         FireBox
- * @version         3.1.18 Free
+ * @version         3.1.19 Free
  * 
  * @author          FirePlugins <info@fireplugins.com>
  * @link            https://www.fireplugins.com
@@ -565,12 +565,15 @@ class MetaMigrator
      */
     public function migrateOverlayEnabled($key, &$new_meta, $valueExistsInNewMeta)
     {
-        if ($valueExistsInNewMeta || !isset($new_meta[$key]))
+        if ($valueExistsInNewMeta)
         {
             return;
         }
 
-        $new_meta[$key] = ((int) $new_meta[$key]) == 1;
+        // FireBox 2.x saves an untouched, unticked "Background Overlay" toggle by omitting
+        // the key, and renders a missing key as "no overlay". So on a legacy campaign a
+        // missing key means "off", not the `true` default that brand-new campaigns get.
+        $new_meta[$key] = isset($new_meta[$key]) && ((int) $new_meta[$key]) == 1;
     }
 
     /**
